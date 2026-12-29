@@ -6,8 +6,9 @@ import { Strategy } from 'passport-github2';
 export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
   constructor() {
     super({
-      clientID: process.env.GITHUB_CLIENT_ID!,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+      // Kalit berilmasa ham server ishga tushsin, faqat shu kirish usuli ishlamaydi
+      clientID: process.env.GITHUB_CLIENT_ID || 'sozlanmagan',
+      clientSecret: process.env.GITHUB_CLIENT_SECRET || 'sozlanmagan',
       callbackURL: process.env.GITHUB_CALLBACK_URL!,
       scope: ['user:email'],
     });

@@ -57,6 +57,8 @@ services:
         NEXT_PUBLIC_SITE_URL: https://devfolio.uz
         NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: r4JGWLW1-ML4BSrPxUr22BvXBGElV5YWiuSzZ_pvIqc
     restart: unless-stopped
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     ports:
       - "127.0.0.1:3000:3000"
     networks:
