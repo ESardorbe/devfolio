@@ -9,7 +9,7 @@ import helmet from 'helmet';
 const logger = new Logger('Bootstrap');
 
 function validateEnv() {
-  const required = ['JWT_SECRET', 'DATABASE_URL'];
+  const required = ['JWT_SECRET', 'JWT_REFRESH_SECRET', 'DATABASE_URL'];
   const missing = required.filter((key) => !process.env[key]);
   if (missing.length) {
     throw new Error(`Muhit o'zgaruvchilari topilmadi: ${missing.join(', ')}`);

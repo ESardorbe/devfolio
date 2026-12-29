@@ -6,8 +6,9 @@ import { Strategy, VerifyCallback } from 'passport-google-oauth20';
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   constructor() {
     super({
-      clientID: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      // Kalit berilmasa ham server ishga tushsin, faqat shu kirish usuli ishlamaydi
+      clientID: process.env.GOOGLE_CLIENT_ID || 'sozlanmagan',
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || 'sozlanmagan',
       callbackURL: process.env.GOOGLE_CALLBACK_URL!,
       scope: ['email', 'profile'],
     });

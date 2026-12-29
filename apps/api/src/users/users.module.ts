@@ -5,7 +5,9 @@ import { UsersService } from './users.service';
 
 @Module({
   imports: [
-    JwtModule.register({ secret: process.env.JWT_SECRET }),
+    JwtModule.registerAsync({
+      useFactory: () => ({ secret: process.env.JWT_SECRET }),
+    }),
   ],
   controllers: [UsersController],
   providers: [UsersService],

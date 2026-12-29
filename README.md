@@ -2,7 +2,7 @@
 
 A full-stack developer portfolio platform where engineers can build, manage, and share their professional profiles. Each user gets a public profile page at `/u/[username]` and can export their portfolio as PDF or DOCX.
 
-**Live:** [devfolio.uz](https://devfolio.uz) · **API Docs:** [api.devfolio.uz/docs](https://api.devfolio.uz/docs)
+> The hosted site (devfolio.uz) is currently switched off. Run it locally with the steps below.
 
 ---
 
@@ -15,7 +15,7 @@ A full-stack developer portfolio platform where engineers can build, manage, and
 | Database | PostgreSQL 16, Prisma ORM |
 | Auth | JWT, Google OAuth2, GitHub OAuth |
 | AI | OpenAI GPT-4o mini (bio generation) |
-| Storage | AWS S3 (file uploads) |
+| Storage | Local disk, `uploads/` (a Docker volume on the server) |
 | Infra | Docker, Nginx, VPS, GitHub Actions CI/CD |
 
 ---
@@ -40,84 +40,43 @@ devfolio/
 
 ### Prerequisites
 
-- Node.js 20+
-- Docker & Docker Compose
-- PostgreSQL (or use the Docker Compose setup)
+- Node.js 24
+- Docker (for PostgreSQL)
 
-### 1. Clone and configure
-
-```bash
-git clone https://github.com/ESardorbe/devfolio.git
-cd devfolio
-```
-
-Copy the example env file and fill in the values:
+### 1. Database
 
 ```bash
-cp .env.example .env
+docker run -d --name devfolio-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=devfolio -p 5432:5432 postgres:16-alpine
 ```
 
-Required environment variables:
-
-```env
-# Database
-POSTGRES_PASSWORD=your_secure_password
-
-# JWT
-JWT_SECRET=your_jwt_secret
-JWT_REFRESH_SECRET=your_refresh_secret
-
-# Google OAuth
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-
-# GitHub OAuth
-GITHUB_CLIENT_ID=
-GITHUB_CLIENT_SECRET=
-
-# Email (SMTP)
-MAIL_HOST=smtp.gmail.com
-MAIL_PORT=587
-MAIL_USER=your@gmail.com
-MAIL_PASS=your_app_password
-
-# AWS S3
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
-AWS_BUCKET_NAME=
-AWS_REGION=
-
-# OpenAI (for AI bio generation)
-OPENAI_API_KEY=
-```
-
-### 2. Run with Docker
-
-```bash
-docker-compose up -d --build
-```
-
-- Frontend: http://localhost:3000
-- API: http://localhost:4000/api
-- Swagger: http://localhost:4000/docs
-
-### 3. Run locally (development)
-
-**API:**
+### 2. API
 
 ```bash
 cd apps/api
-npm install
-npx prisma migrate dev
-npm run start:dev
+cp .env.example .env        # fill in JWT_SECRET, JWT_REFRESH_SECRET and MAIL_*
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npm run start:dev           # http://localhost:4000/api, Swagger: http://localhost:4000/docs
 ```
 
-**Web:**
+Sign-up sends a confirmation code by email, so `MAIL_*` must point to a working SMTP server. Google and GitHub sign-in are optional: without their keys the rest of the app still works.
+
+### 3. Web
 
 ```bash
 cd apps/web
-npm install
-npm run dev
+cp .env.example .env.local
+npm ci
+npm run dev                 # http://localhost:3000
+```
+
+### Tests
+
+```bash
+cd apps/api
+npm test
+npm run test:e2e            # writes to the database in DATABASE_URL, use a test one
 ```
 
 ---
@@ -130,27 +89,27 @@ npm run dev
 - **Public profiles** — Every user gets a shareable page at `/u/[username]`
 - **Export** — Download your portfolio as PDF or DOCX
 - **Profile analytics** — Track profile views by IP, country, and source
-- **File uploads** — Avatars and certificate files stored on AWS S3
+- **File uploads** — Avatars and certificate files stored on the server's disk
 - **Dark / light theme** — Persisted per user via localStorage
 
 ---
 
 ## API Overview
 
-Base URL: `https://api.devfolio.uz/api`
+Base URL: `http://localhost:4000/api`
 
 | Resource | Endpoints |
 |---|---|
 | Auth | `POST /auth/register`, `/auth/login`, `/auth/verify-email`, `/auth/forgot-password`, `/auth/reset-password` |
 | OAuth | `GET /auth/google`, `/auth/github` |
-| Users | `GET /users/:username`, `PATCH /users/me` |
-| Projects | `GET/POST /projects`, `PATCH/DELETE /projects/:id` |
-| Skills | `GET/POST /skills`, `PATCH/DELETE /skills/:id` |
-| Experience | `GET/POST /experiences`, `PATCH/DELETE /experiences/:id` |
-| Education | `GET/POST /educations`, `PATCH/DELETE /educations/:id` |
-| Certificates | `GET/POST /certificates`, `PATCH/DELETE /certificates/:id` |
-| Upload | `POST /upload/avatar`, `POST /upload/certificate` |
-| AI | `POST /api/generate-bio` |
+| Users | `GET /users/:username`, `PUT /users/me` |
+| Projects | `GET/POST /projects`, `PUT/DELETE /projects/:id` |
+| Skills | `GET/POST /skills`, `PUT/DELETE /skills/:id` |
+| Experience | `GET/POST /experiences`, `PUT/DELETE /experiences/:id` |
+| Education | `GET/POST /educations`, `PUT/DELETE /educations/:id` |
+| Certificates | `GET/POST /certificates`, `PUT/DELETE /certificates/:id` |
+| Avatar | `POST /users/me/avatar` |
+| AI | `POST /api/generate-bio` (served by the web app, not the API) |
 
 Full interactive docs available at `/docs` (Swagger UI, dev only).
 
@@ -178,7 +137,7 @@ This installs Docker, Nginx, and Certbot, and generates a deploy SSH key.
 
 ### VPS environment
 
-The `.env` file is not tracked in git. On the VPS, create `/opt/devfolio/.env` with all required variables including `OPENAI_API_KEY`. The `docker-compose.yml` passes it to the web container at runtime.
+The `.env` file is not tracked in git. On the VPS, copy the root `.env.example` to `/opt/devfolio/.env` and fill it in. `docker-compose.yml` passes the values to the containers. The API does not start without `JWT_SECRET` and `JWT_REFRESH_SECRET`.
 
 ### SSL
 

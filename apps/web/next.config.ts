@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
+// Brauzer faqat shu API bilan gaplasha oladi (src/lib/api.ts dagi manzilning o'zi)
+const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').origin;
+
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -15,9 +18,9 @@ const securityHeaders = [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
       "style-src 'self' 'unsafe-inline'",
-      `img-src 'self' blob: data: https:${process.env.NODE_ENV === 'development' ? ' http://localhost:4000' : ''}`,
+      `img-src 'self' blob: data: https: ${apiOrigin}`,
       "font-src 'self' data: https://fonts.gstatic.com",
-      `connect-src 'self' https://api.devfolio.uz https://api.github.com https://github-contributions-api.jogruber.de${process.env.NODE_ENV === 'development' ? ' http://localhost:4000' : ''}`,
+      `connect-src 'self' ${apiOrigin} https://api.github.com https://github-contributions-api.jogruber.de`,
     ].join('; '),
   },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
